@@ -7,7 +7,6 @@
   --line: light-dark(#c5d5d8, #2f474f);
   --field: light-dark(#829ba1, #5d7a82);
   --water: light-dark(#17505e, #103d49);
-  --ripple: light-dark(#2d6977, #1e5261);
   --action: light-dark(#17505e, #8fd0dc);
   --on-action: light-dark(#ffffff, #0d1b20);
   --accent: light-dark(#b93a21, #ff977d);
@@ -369,65 +368,7 @@ footer p {
   margin-bottom: 28px;
 }
 
-/* Home: stepping stones */
-.water {
-  margin: 0;
-  overflow: hidden;
-  background: var(--water);
-  color: #fff;
-}
-.water .inner {
-  padding-block: clamp(32px, 5vw, 60px) clamp(48px, 7vw, 90px);
-}
-.stones {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(36px, 5vw, 64px) clamp(28px, 5vw, 72px);
-  margin-top: clamp(36px, 5vw, 60px);
-}
-.stone {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 158px;
-  padding: 20px 14%;
-  border-radius: 52% 48% 46% 54% / 56% 50% 50% 44%;
-  color: var(--on-stone);
-  text-align: center;
-  text-decoration: none;
-  line-height: 1.3;
-  box-shadow:
-    inset -10px -14px 0 rgb(19 40 47 / 0.13),
-    0 14px 0 -4px rgb(6 28 35 / 0.45),
-    0 0 0 14px var(--water),
-    0 0 0 16px var(--ripple),
-    0 0 0 32px var(--water),
-    0 0 0 33px var(--ripple);
-  transition: translate 0.2s;
-}
-.stone:nth-child(3n + 2) {
-  translate: 0 26px;
-}
-.stone:nth-child(even) {
-  border-radius: 46% 54% 55% 45% / 50% 58% 42% 50%;
-}
-.stone:hover {
-  translate: 0 -4px;
-}
-.stone:nth-child(3n + 2):hover {
-  translate: 0 22px;
-}
-.stone:focus-visible {
-  outline-color: #fff;
-}
-.stone strong {
-  font: 600 21px/1.2 var(--serif);
-}
-.stone span {
-  font-size: 15px;
-}
+/* Theme colors */
 .thoughts {
   background: var(--thoughts);
 }
@@ -930,28 +871,6 @@ pre {
   }
 }
 @media (max-width: 640px) {
-  .stones {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 34px 26px;
-  }
-  .stone {
-    min-height: 128px;
-    padding: 14px 10%;
-  }
-  .stone,
-  .stone:hover {
-    translate: none;
-  }
-  .stone:nth-child(even),
-  .stone:nth-child(even):hover {
-    translate: 0 20px;
-  }
-  .stone strong {
-    font-size: 17px;
-  }
-  .stone span {
-    display: none;
-  }
   .top nav {
     gap: 0 18px;
   }
@@ -974,11 +893,6 @@ pre {
   }
   .days a {
     width: 38px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .stone {
-    transition: none;
   }
 }
 

@@ -1,8 +1,10 @@
+import RiverScene from '../components/RiverScene'
 import { EntryCard } from '../components/ui'
-import { doorways, themes } from '../content/themes'
+import { doorways } from '../content/themes'
 import { formatDate, todayKey } from '../lib/dates'
-import { dueIntentions, excerpt, hasWriting, newestFirst } from '../lib/entries'
+import { dueIntentions, excerpt, hasWriting, newestFirst, themeOf } from '../lib/entries'
 import { useData } from '../lib/store'
+import type { ThemeId } from '../types'
 
 export default function Home() {
   const data = useData()
@@ -10,23 +12,15 @@ export default function Home() {
   const drafts = data.entries.filter((e) => !e.finished && hasWriting(e)).sort(newestFirst)
   const due = dueIntentions(data)
   const insight = data.insights.at(-1)
+  const written: Partial<Record<ThemeId, number>> = {}
+  for (const entry of data.entries.filter(hasWriting)) {
+    const theme = themeOf(entry)
+    if (theme) written[theme] = (written[theme] ?? 0) + 1
+  }
 
   return (
     <>
-      <section className="water">
-        <div className="inner">
-          <h1>Where would you like to step in?</h1>
-          <p>There is no order to follow. Start with whatever is closest.</p>
-          <nav className="stones" aria-label="Themes">
-            {themes.map((t) => (
-              <a key={t.id} className={`stone ${t.id}`} href={`#/exercises/${t.id}`}>
-                <strong>{t.name}</strong>
-                <span>{t.tagline}</span>
-              </a>
-            ))}
-          </nav>
-        </div>
-      </section>
+      <RiverScene written={written} />
 
       <div className="inner home">
         <section>

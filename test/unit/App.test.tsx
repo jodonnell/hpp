@@ -149,6 +149,14 @@ describe('app', () => {
     expect(within(nav).getAllByRole('link')).toHaveLength(6)
   })
 
+  it('grows moss only on the stones that have been written on', () => {
+    act(restoreSamples)
+    const { container } = render(<App />)
+    expect(screen.getByRole('link', { name: /^Thoughts.*2 pieces of writing/ })).toBeInTheDocument()
+    expect(container.querySelector('.stone-1 .moss')).toBeInTheDocument()
+    expect(container.querySelector('.stone-4 .moss')).not.toBeInTheDocument()
+  })
+
   it('carries an insight from an exercise into the daily journal', () => {
     render(<App />)
     visit('exercise/insight-to-step')

@@ -1,0 +1,328 @@
+.river {
+  --shore: 230px;
+  --stream: 520px;
+  --moss: light-dark(#5f8a4c, #55804a);
+  position: relative;
+  height: calc(var(--shore) + var(--stream));
+  margin: 0;
+  overflow: hidden;
+  background: linear-gradient(
+    light-dark(#cfe5ea, #0b1a2a),
+    light-dark(#fbe3cf, #23465a) var(--shore)
+  );
+  color: light-dark(#13282f, #f1f6f6);
+}
+.scenery,
+.scenery > * {
+  position: absolute;
+  inset: 0;
+}
+.scenery svg {
+  display: block;
+  width: 100%;
+}
+.scenery .far-shore {
+  height: calc(var(--shore) + 1px);
+}
+.scenery .stream {
+  top: var(--shore);
+  background: linear-gradient(
+    light-dark(#a9d0d3, #24505f),
+    light-dark(#4d93a0, #143b4a) 45%,
+    light-dark(#2a6d7d, #0c2734)
+  );
+}
+.stream svg {
+  height: 100%;
+}
+.scenery .near-bank {
+  top: auto;
+  height: 170px;
+}
+
+.stars {
+  fill: light-dark(transparent, #dfeaf0);
+}
+.sun {
+  fill: light-dark(#fff6dc, #f3efdc);
+}
+.halo {
+  fill: light-dark(#ffe9b8, #a9c6d1);
+  opacity: 0.22;
+}
+.hill-3 {
+  fill: light-dark(#b9cfcf, #1f4051);
+}
+.hill-2 {
+  fill: light-dark(#8db3ad, #193644);
+}
+.trees {
+  fill: light-dark(#5f9184, #132d38);
+}
+.hill-1 {
+  fill: light-dark(#4c7f70, #0f252e);
+}
+.bank-back {
+  fill: light-dark(#3f7462, #0f2a2d);
+}
+.bank-front {
+  fill: light-dark(#2b5a4c, #0a1f22);
+}
+.reeds path {
+  fill: none;
+  stroke: light-dark(#2f6151, #17383a);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.reeds .heads {
+  stroke: light-dark(#9a6b3f, #6b5137);
+  stroke-width: 9;
+}
+
+.glints path {
+  fill: none;
+  stroke: light-dark(#e4f4f3, #6fa3b1);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.glints {
+  opacity: 0.45;
+  animation: drift 9s ease-in-out infinite alternate;
+}
+.glints.other {
+  animation-duration: 13s;
+  animation-direction: alternate-reverse;
+}
+.glints.sunlit {
+  opacity: 0.85;
+  animation-duration: 7s;
+}
+.sunlit path {
+  stroke: light-dark(#fff3d3, #dfe6da);
+  stroke-width: 4;
+}
+
+.river-words {
+  position: relative;
+  max-width: 1160px;
+  margin-inline: auto;
+  padding: 34px max(20px, 4vw) 0;
+}
+.river-words h1 {
+  margin-bottom: 6px;
+}
+
+/* Stones run from the near bank to the far one, getting smaller with distance. */
+.stone {
+  position: absolute;
+  top: calc(var(--shore) + var(--y));
+  left: calc(50% + var(--x) * min(1vw, 13.6px) - var(--w) / 2);
+  width: var(--w);
+  aspect-ratio: 240 / 140;
+  color: var(--on-stone);
+  text-align: center;
+  text-decoration: none;
+}
+.stone-1 {
+  --w: min(21vw, 266px);
+  --x: -33;
+  --y: 330px;
+}
+.stone-2 {
+  --w: min(20vw, 250px);
+  --x: -10.5;
+  --y: 287px;
+}
+.stone-3 {
+  --w: min(19vw, 236px);
+  --x: 12;
+  --y: 219px;
+}
+.stone-4 {
+  --w: min(18vw, 220px);
+  --x: 32;
+  --y: 136px;
+}
+.stone-5 {
+  --w: min(17vw, 208px);
+  --x: 11;
+  --y: 70px;
+}
+.stone-6 {
+  --w: min(16vw, 196px);
+  --x: -9;
+  --y: 20px;
+}
+.stone svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.stone-words {
+  position: absolute;
+  inset: 5% 12% 14%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.25;
+}
+.stone strong {
+  font: 600 20px/1.15 var(--serif);
+}
+.tagline {
+  font-size: 14px;
+}
+.body,
+.stone-words {
+  transition: transform 0.35s ease-out;
+}
+.top {
+  fill: var(--stone);
+}
+.side {
+  fill: color-mix(in srgb, var(--stone) 58%, #1d3c46);
+}
+.light {
+  fill: #fff;
+  opacity: 0.3;
+}
+.dusk {
+  fill: #13282f;
+  opacity: 0.1;
+}
+.shade {
+  fill: #06222b;
+  opacity: 0.32;
+}
+.moss {
+  fill: var(--moss);
+}
+.blooms {
+  fill: #fff7dc;
+}
+.ring {
+  fill: none;
+  stroke: light-dark(#eaf7f6, #8fbcc8);
+  stroke-width: 2;
+  opacity: 0;
+  transform-origin: 120px 96px;
+  animation: ripple 6s ease-out infinite;
+}
+.ring.late {
+  animation-delay: -3s;
+}
+.stone:nth-child(even) .ring {
+  animation-duration: 7.5s;
+}
+.stone:is(:hover, :focus-visible) :is(.body, .stone-words) {
+  transform: translateY(-7px);
+}
+.stone:is(:hover, :focus-visible) .ring {
+  stroke-width: 4;
+  animation-duration: 2.4s;
+}
+.stone:focus-visible {
+  outline-color: #fff;
+  outline-offset: 6px;
+  border-radius: 50%;
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(-22px);
+  }
+  to {
+    transform: translateX(22px);
+  }
+}
+@keyframes ripple {
+  from {
+    transform: scale(0.88);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(1.2);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 1080px) {
+  .tagline {
+    display: none;
+  }
+}
+/* Narrow screens: the crossing zigzags toward the far shore. */
+@media (max-width: 860px) {
+  .river {
+    --shore: 250px;
+    --stream: 640px;
+  }
+  .stone {
+    left: calc(50% + var(--x) * 1% - var(--w) / 2);
+  }
+  .stone strong {
+    font-size: 17px;
+  }
+  .stone-words {
+    inset-inline: 5%;
+  }
+  .stone-1 {
+    --w: min(46vw, 230px);
+    --x: -23;
+    --y: 478px;
+  }
+  .stone-2 {
+    --w: min(44vw, 220px);
+    --x: 22;
+    --y: 392px;
+  }
+  .stone-3 {
+    --w: min(43vw, 212px);
+    --x: -22;
+    --y: 302px;
+  }
+  .stone-4 {
+    --w: min(41vw, 204px);
+    --x: 23;
+    --y: 214px;
+  }
+  .stone-5 {
+    --w: min(40vw, 196px);
+    --x: -20;
+    --y: 124px;
+  }
+  .stone-6 {
+    --w: min(38vw, 188px);
+    --x: 20;
+    --y: 34px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glints,
+  .ring {
+    animation: none;
+  }
+  .ring {
+    opacity: 0.35;
+  }
+  .ring.late {
+    transform: scale(1.12);
+  }
+  .body,
+  .stone-words {
+    transition: none;
+  }
+}
+.scenery .near-bank {
+  overflow: visible;
+}
+/* On phones the words wrap, so the hills sit lower to stay clear of them. */
+@media (max-width: 640px) {
+  .scenery .far-shore {
+    top: calc(var(--shore) - 150px);
+    height: 151px;
+  }
+}
