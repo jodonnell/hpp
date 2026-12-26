@@ -1,6 +1,8 @@
 # CLAUDE.md
 
-Browser game template: React 19 + TypeScript + Vite 8, tested with Vitest + Testing Library (jsdom).
+A therapy app for journaling: React 19 + TypeScript + Vite 8, tested with Vitest + Testing Library (jsdom).
+
+Your name for now is Eliza.
 
 ## Commands
 

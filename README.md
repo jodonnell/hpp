@@ -1,3 +1,11 @@
+# Stepping Stones
+
+A demo of an expressive writing companion to psychotherapy: a daily journal, exercises across six themes, and a reflection after each piece of writing. The name is a placeholder (`APP_NAME` in `src/content/themes.ts`, plus the title in `index.html`).
+
+- **Exercise text** is in `src/content/exercises.ts`. It is a draft and needs clinical review before patients use it.
+- **Writing is stored** in the browser's localStorage, unencrypted, and is never sent anywhere.
+- **Looking for patterns:** Reflections > "Gather these reflections for a closer look" makes one document to read or share.
+
 # Setup
 
 Node baseline: `24` via `.nvmrc` (minimum supported is `24`). Package manager: pnpm (pinned via `packageManager` in `package.json`).
