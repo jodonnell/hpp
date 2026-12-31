@@ -51,6 +51,10 @@ function answer(v: unknown): Answer | undefined {
     case 'stems':
       // Positions matter here, so blanks are kept.
       return { kind: 'stems', answers: list(v.answers).map(str) }
+    case 'sort':
+      return { kind: 'sort', glue: strs(v.glue), bubbles: strs(v.bubbles) }
+    case 'choose':
+      return { kind: 'choose', items: strs(v.items) }
     default:
       return undefined
   }

@@ -225,6 +225,76 @@ describe('app', () => {
     }
   })
 
+  it('sorts thoughts into glue and bubbles, and keeps marked bubbles as affirmations', () => {
+    render(<App />)
+    visit('exercise/self-beliefs')
+    fireEvent.click(screen.getByRole('button', { name: 'Begin' }))
+    const { id } = getData().entries[0]
+    visit(`write/${id}/1`)
+    type(screen.getByLabelText('List the thoughts 1'), 'I am funny')
+    type(screen.getByLabelText('List the thoughts 2'), 'I am late')
+    visit(`write/${id}/2`)
+    fireEvent.click(screen.getByRole('button', { name: 'Bubble: I am funny' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Glue: I am late' }))
+    expect(screen.getByRole('status')).toHaveTextContent('All sorted')
+    visit(`write/${id}/3`)
+    expect(screen.queryByRole('button', { name: 'I am late' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'I am funny' }))
+
+    // Rewording a thought keeps its place; removing one clears it everywhere.
+    visit(`write/${id}/1`)
+    type(screen.getByLabelText('List the thoughts 1'), 'I am very funny')
+    fireEvent.click(screen.getByRole('button', { name: 'Remove I am late' }))
+    expect(getData().entries[0].answers.sorted).toEqual({
+      kind: 'sort',
+      glue: [],
+      bubbles: ['I am very funny'],
+    })
+    act(reload)
+    visit('journal')
+    expect(screen.getByRole('heading', { name: 'Affirmations to practice' })).toBeInTheDocument()
+    expect(screen.getByText('I am very funny')).toBeInTheDocument()
+  })
+
+  it('still shows answers to steps an exercise no longer has', () => {
+    render(<App />)
+    visit('exercise/self-beliefs')
+    fireEvent.click(screen.getByRole('button', { name: 'Begin' }))
+    const { id } = getData().entries[0]
+    act(() => updateEntry(id, { answers: { fair: { kind: 'text', text: 'I try hard' } } }))
+    visit(`entry/${id}`)
+    expect(screen.getByText('I try hard')).toBeInTheDocument()
+  })
+
+  it('explores the other rules one at a time, each on its own connected page', () => {
+    act(restoreSamples)
+    render(<App />)
+    visit('entry/sample-the-rulebook')
+    const done = 'I should finish everything before I rest'
+    const other = 'I should be the one who stays calm'
+    expect(screen.queryByRole('button', { name: done })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: other }))
+    const next = getData().entries.at(-1)!
+    expect(next.links).toEqual(['sample-the-rulebook'])
+    visit(`write/${next.id}/3`)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Whose voice is it?')
+    expect(screen.getByText(other)).toBeInTheDocument()
+    visit('entry/sample-the-rulebook')
+    expect(screen.queryByRole('button', { name: other })).not.toBeInTheDocument()
+  })
+
+  it('offers a later note only once the day of writing has passed', () => {
+    act(restoreSamples)
+    render(<App />)
+    const heading = () => screen.queryByRole('heading', { name: 'Coming back to this' })
+    visit('entry/sample-the-rulebook')
+    expect(heading()).toBeInTheDocument()
+    visit('exercise/self-beliefs')
+    fireEvent.click(screen.getByRole('button', { name: 'Begin' }))
+    visit(`entry/${getData().entries.at(-1)!.id}`)
+    expect(heading()).not.toBeInTheDocument()
+  })
+
   it('finds entries by search', () => {
     act(restoreSamples)
     render(<App />)

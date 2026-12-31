@@ -25,6 +25,13 @@ export type Step = StepBase &
     | { kind: 'dialogue'; voices: [string, string] }
     | { kind: 'timeline'; whenLabel: string; whatLabel: string }
     | { kind: 'stems'; stems: string[] }
+    /** Sorts the items of an earlier list step into glue (sticks) and bubbles (pops). */
+    | { kind: 'sort'; from: string }
+    /**
+     * Picks one item from an earlier list step. With `affirmations`, picks any number of
+     * bubbles from an earlier sort step, to practice beside the daily journal.
+     */
+    | { kind: 'choose'; from: string; affirmations?: true }
   )
 
 export type StepKind = Step['kind']
@@ -41,8 +48,13 @@ export interface Exercise {
   /** Shown before starting, for exercises that can stir up strong feeling. */
   care?: string
   steps: Step[]
-  /** The first reflection question, specific to this exercise. */
-  reflection: string
+  /** Steps no longer offered. Kept so that older entries still show what was written. */
+  retiredSteps?: Step[]
+  /**
+   * The first reflection question, specific to this exercise. A list is offered as ideas
+   * above one open space, in place of the usual separate questions.
+   */
+  reflection: string | string[]
 }
 
 export interface Branch {
@@ -59,6 +71,8 @@ export type Answer =
   | { kind: 'dialogue'; lines: { voice: 0 | 1; text: string }[] }
   | { kind: 'timeline'; points: { when: string; what: string }[] }
   | { kind: 'stems'; answers: string[] }
+  | { kind: 'sort'; glue: string[]; bubbles: string[] }
+  | { kind: 'choose'; items: string[] }
 
 export type AfterFeeling = 'settled' | 'mixed' | 'stirred'
 

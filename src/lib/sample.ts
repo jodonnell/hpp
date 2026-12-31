@@ -53,8 +53,12 @@ export function sampleData(): AppData {
             'I should finish everything before I rest',
             'I should know what people need without being told'
           ),
+          rule: { kind: 'choose', items: ['I should finish everything before I rest'] },
           origin: text(
-            'Finish everything before I rest. It’s my mother’s kitchen. Nobody sat down until the counters were done, and she never sat down.'
+            'It’s my mother’s kitchen. Nobody sat down until the counters were done, and she never sat down.'
+          ),
+          protects: text(
+            'Not being called lazy. If everything was done, nobody could be disappointed in me.'
           ),
           cost: text('Evenings. I’m in the room, but I’m still working in my head.'),
           rewrite: text('I like leaving things in good order, and rest doesn’t have to be earned.'),

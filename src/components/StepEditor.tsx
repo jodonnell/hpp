@@ -1,4 +1,4 @@
-import { useEffect, useState, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { bodyAreas, feelingBank } from '../content/feelings'
 import { blankAnswer } from '../lib/entries'
 import type { Answer, Step } from '../types'
@@ -333,12 +333,139 @@ function TimelineEditor(props: {
   )
 }
 
+function SortEditor(props: {
+  value: Of<'sort'>
+  thoughts: string[]
+  onChange: (a: Answer) => void
+}) {
+  const { value, thoughts } = props
+  const [popping, setPopping] = useState<{ key: number; text: string }[]>([])
+  const nextKey = useRef(0)
+  const status = useRef<HTMLParagraphElement>(null)
+  const left = thoughts.filter((t) => !value.glue.includes(t) && !value.bubbles.includes(t))
+
+  const place = (text: string, to: 'glue' | 'bubbles') => {
+    const without = (items: string[]) => items.filter((t) => t !== text)
+    const glue = without(value.glue)
+    const bubbles = without(value.bubbles)
+    props.onChange({
+      kind: 'sort',
+      glue: to === 'glue' ? [...glue, text] : glue,
+      bubbles: to === 'bubbles' ? [...bubbles, text] : bubbles,
+    })
+    if (to === 'bubbles') setPopping((p) => [...p, { key: nextKey.current++, text }])
+    // The button just pressed is about to disappear, so give keyboard focus somewhere to go.
+    status.current?.focus()
+  }
+  const button = (text: string, to: 'glue' | 'bubbles', label: string) => (
+    <button className="small" aria-label={`${label}: ${text}`} onClick={() => place(text, to)}>
+      {label}
+    </button>
+  )
+
+  if (thoughts.length === 0) {
+    return <p className="note">Your list is empty. Go back a step to add some thoughts.</p>
+  }
+  return (
+    <div className="sorter">
+      <p className="note" role="status" tabIndex={-1} ref={status}>
+        {left.length ? `${left.length} left to sort` : 'All sorted. You can still move them.'}
+      </p>
+      <ul className="plain">
+        {left.map((t) => (
+          <li key={t} className="row nowrap between">
+            <span className="serif">{t}</span>
+            <span className="row nowrap">
+              {button(t, 'glue', 'Glue')}
+              {button(t, 'bubbles', 'Bubble')}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <div className="air" aria-hidden="true">
+        {popping.map((b) => (
+          <span
+            key={b.key}
+            className="bubble"
+            onAnimationEnd={() => setPopping((p) => p.filter((x) => x.key !== b.key))}
+          >
+            {b.text}
+          </span>
+        ))}
+      </div>
+      <section className="panel" aria-label="Glue">
+        <h2>Glue</h2>
+        {value.glue.length === 0 && <p className="note">Thoughts that stick will stay here.</p>}
+        <ul className="plain">
+          {value.glue.map((t) => (
+            <li key={t} className="row nowrap between">
+              <span className="serif">{t}</span>
+              {button(t, 'bubbles', 'Move to bubbles')}
+            </li>
+          ))}
+        </ul>
+      </section>
+      {value.bubbles.length > 0 && (
+        <details>
+          <summary>Popped bubbles ({value.bubbles.length})</summary>
+          <ul className="plain">
+            {value.bubbles.map((t) => (
+              <li key={t} className="row nowrap between">
+                <span className="serif">{t}</span>
+                {button(t, 'glue', 'Move to glue')}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </div>
+  )
+}
+
+function ChooseEditor(props: {
+  value: Of<'choose'>
+  options: string[]
+  many: boolean
+  onChange: (a: Answer) => void
+}) {
+  const { items } = props.value
+  const toggle = (text: string) => {
+    const others = props.many ? items.filter((i) => i !== text) : []
+    props.onChange({ kind: 'choose', items: items.includes(text) ? others : [...others, text] })
+  }
+  if (props.options.length === 0) {
+    return (
+      <p className="note">
+        {props.many
+          ? 'No bubbles to choose from. You can skip this step.'
+          : 'Your list is empty. Go back a step to add to it.'}
+      </p>
+    )
+  }
+  return (
+    <div className="chips">
+      {props.options.map((text) => (
+        <button
+          key={text}
+          className="chip"
+          aria-pressed={items.includes(text)}
+          onClick={() => toggle(text)}
+        >
+          {text}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 export default function StepEditor(props: {
   step: Step
   value: Answer | undefined
+  /** The items to work with, for steps that draw on an earlier one. */
+  options?: string[]
   onChange: (answer: Answer) => void
 }) {
-  const { step, onChange } = props
+  const { step, onChange, options = [] } = props
   // If an exercise's step changed kind after something was saved, start that step afresh.
   const value = props.value?.kind === step.kind ? props.value : blankAnswer(step.kind)
 
@@ -357,6 +484,19 @@ export default function StepEditor(props: {
     )
   }
   if (value.kind === 'feelings') return <FeelingPicker value={value} onChange={onChange} />
+  if (value.kind === 'sort') {
+    return <SortEditor value={value} thoughts={options} onChange={onChange} />
+  }
+  if (step.kind === 'choose' && value.kind === 'choose') {
+    return (
+      <ChooseEditor
+        value={value}
+        options={options}
+        many={Boolean(step.affirmations)}
+        onChange={onChange}
+      />
+    )
+  }
   if (value.kind === 'body') return <BodyPicker value={value} onChange={onChange} />
   if (step.kind === 'dialogue' && value.kind === 'dialogue') {
     return <DialogueEditor value={value} voices={step.voices} onChange={onChange} />

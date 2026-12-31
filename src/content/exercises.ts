@@ -41,15 +41,42 @@ export const exercises: Exercise[] = [
     id: 'self-beliefs',
     theme: 'thoughts',
     title: 'What I believe about myself',
-    summary: 'Take stock of the kind and unkind beliefs you carry, and why some stick.',
+    summary: 'List the thoughts you have about yourself, then see which stick and which float off.',
     minutes: 15,
     depth: 'Moderate',
-    why: 'Beliefs about ourselves often work in the background, and we notice what confirms them more readily than what doesn’t. Writing them down as beliefs, not facts, makes it possible to ask where they came from and whether they still fit.',
+    why: 'Thoughts about ourselves often work in the background, and some stick more easily than others, whether or not they are true. Writing them all down before judging any of them lets you see what sticks like glue and what pops like a bubble. The answer can change, so this is a good one to repeat.',
     steps: [
+      {
+        id: 'thoughts',
+        kind: 'list',
+        title: 'List the thoughts',
+        prompt:
+          'What thoughts do you have about yourself? Write down whatever comes. There’s no need to decide what kind of thought each one is, or whether it’s true.',
+        placeholder: 'I am…',
+      },
+      {
+        id: 'sorted',
+        kind: 'sort',
+        from: 'thoughts',
+        title: 'Glue or bubble?',
+        prompt:
+          'Glue thoughts stick. Bubble thoughts float up and pop. Go by what each thought does, not by what you wish it did.',
+      },
+      {
+        id: 'practice',
+        kind: 'choose',
+        from: 'sorted',
+        affirmations: true,
+        title: 'Bubbles you’d like to be glue',
+        prompt:
+          'Mark any bubble you wish would stick. Choose ones that are true enough for your brain to believe, even if they need practice. They’ll be saved as affirmations beside your daily journal.',
+      },
+    ],
+    retiredSteps: [
       {
         id: 'hard',
         kind: 'list',
-        title: 'The harder beliefs',
+        title: 'The critical beliefs',
         prompt: 'What do you tend to believe about yourself on a difficult day?',
         placeholder: 'I am…',
       },
@@ -57,26 +84,28 @@ export const exercises: Exercise[] = [
         id: 'kind',
         kind: 'list',
         title: 'The kinder beliefs',
-        prompt:
-          'What do you believe about yourself on a good day? Include what people who know you well would add.',
+        prompt: 'What do you believe about yourself on a good day?',
         placeholder: 'I am…',
       },
       {
         id: 'stick',
         kind: 'text',
         title: 'What sticks, and why',
-        prompt:
-          'Choose one belief from each list. Which is easier to believe? What makes one stick while the other slides away?',
+        prompt: 'What makes one belief stick while the other slides away?',
       },
       {
         id: 'fair',
         kind: 'text',
         title: 'A fairer sentence',
-        prompt:
-          'Write one sentence about yourself that is both honest and kind. It should be something you can actually believe today.',
+        prompt: 'Write one sentence about yourself that is both honest and kind.',
       },
     ],
-    reflection: 'Where might you have first learned the belief that sticks?',
+    reflection: [
+      'What kind of thoughts stick? What kind burst?',
+      'Is that surprising, or what you expected?',
+      'How does your body feel when you look at the list?',
+      'If you’ve done this before, what has changed?',
+    ],
   },
   {
     id: 'the-rulebook',
@@ -91,15 +120,30 @@ export const exercises: Exercise[] = [
         id: 'shoulds',
         kind: 'list',
         title: 'List your shoulds',
-        prompt: 'Write the rules quickly, without judging them. Aim for at least five.',
+        prompt:
+          'Write down the rules you live by, as many or as few as come to mind, without judging them.',
         placeholder: 'I should always…',
+      },
+      {
+        id: 'rule',
+        kind: 'choose',
+        from: 'shoulds',
+        title: 'Choose one rule',
+        prompt:
+          'Pick one to explore now, perhaps the one that weighs the most. When you finish, you can come back to the others one at a time.',
       },
       {
         id: 'origin',
         kind: 'text',
         title: 'Whose voice is it?',
+        prompt: 'When did you learn this rule? Whose voice do you hear it in?',
+      },
+      {
+        id: 'protects',
+        kind: 'text',
+        title: 'What it’s meant to help with',
         prompt:
-          'Pick the rule that weighs the most. When did you learn it? Whose voice do you hear it in? What did following it give you?',
+          'What is this rule meant to help you with? Maybe it protects you from some kind of danger. There is always something adaptive about our “shoulds”: they helped us survive childhood, even if they are less adaptive now.',
       },
       {
         id: 'cost',

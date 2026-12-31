@@ -4,6 +4,7 @@ import { PageHead, QuickAdd } from '../components/ui'
 import { addDays, formatDate, isDateKey, todayKey } from '../lib/dates'
 import {
   answerText,
+  collectAffirmations,
   dailySteps,
   hasReflection,
   hasWriting,
@@ -17,8 +18,24 @@ import type { Answer } from '../types'
 function Insights({ onWrite }: { onWrite: (text: string) => void }) {
   const data = useData()
   const byId = new Map(data.entries.map((e) => [e.id, e]))
+  const affirmations = collectAffirmations(data.entries)
   return (
     <aside className="insights">
+      {affirmations.length > 0 && (
+        <>
+          <h2>Affirmations to practice</h2>
+          <ul className="affirmations">
+            {affirmations.map(({ text, entry }) => (
+              <li key={text}>
+                <p className="serif">{text}</p>
+                <p className="note">
+                  <a href={`#/entry/${entry.id}`}>{titleOf(entry)}</a>
+                </p>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       <h2>Insights from your exercises</h2>
       {data.insights.length === 0 && (
         <p>

@@ -2,6 +2,7 @@ import ReflectionPanel from '../components/ReflectionPanel'
 import StepEditor from '../components/StepEditor'
 import { NotFound } from '../components/ui'
 import { exerciseById } from '../content/exercises'
+import { focusOf, optionsFrom, withAnswer, writingText } from '../lib/entries'
 import { go } from '../lib/router'
 import { updateEntry, useData } from '../lib/store'
 
@@ -14,6 +15,9 @@ export default function Write({ id, step }: { id: string; step?: string }) {
   const last = exercise.steps.length + 1
   const n = Math.min(last, Math.max(1, Math.trunc(Number(step)) || 1))
   const current = exercise.steps[n - 1]
+  const focus = focusOf(entry)
+  const choosing = exercise.steps.findIndex((s) => s.kind === 'choose')
+  const written = writingText(entry)
   const finish = () => {
     updateEntry(id, { finished: true })
     go(`entry/${id}`)
@@ -32,14 +36,24 @@ export default function Write({ id, step }: { id: string; step?: string }) {
       <p className="lead">
         {current
           ? current.prompt
-          : 'Read back what you wrote, if you’d like to. Answer only what feels useful.'}
+          : 'These questions are ideas, not a checklist. Answer any of them, or none, or write about something else.'}
       </p>
+      {focus && n - 1 > choosing && <p className="focus serif">{focus}</p>}
+      {!current && written && (
+        <details>
+          <summary>Read back what you wrote</summary>
+          <p className="writing">{written}</p>
+        </details>
+      )}
       {current ? (
         <StepEditor
           key={current.id}
           step={current}
           value={entry.answers[current.id]}
-          onChange={(a) => updateEntry(id, { answers: { ...entry.answers, [current.id]: a } })}
+          options={'from' in current ? optionsFrom(entry.answers[current.from]) : undefined}
+          onChange={(a) =>
+            updateEntry(id, { answers: withAnswer(exercise.steps, entry.answers, current.id, a) })
+          }
         />
       ) : (
         <ReflectionPanel entry={entry} question={exercise.reflection} />

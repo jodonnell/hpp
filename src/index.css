@@ -568,6 +568,66 @@ progress::-moz-progress-bar {
 .stems label {
   font: 500 19px var(--serif);
 }
+.focus {
+  padding-left: 16px;
+  border-left: 3px solid var(--accent);
+  font-size: 20px;
+}
+.sorter {
+  position: relative;
+}
+.sorter li {
+  max-width: none;
+  margin-bottom: 8px;
+}
+.sorter li .row {
+  margin: 0;
+}
+.sorter li .row,
+.sorter li button {
+  flex: none;
+}
+.sorter details {
+  margin-top: 20px;
+}
+.air {
+  position: absolute;
+  inset: 40px 0 auto;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+.bubble {
+  grid-area: 1 / 1;
+  max-width: 80%;
+  padding: 18px 26px;
+  border: 2px solid var(--action);
+  border-radius: 50px;
+  background: color-mix(in srgb, var(--thoughts) 35%, var(--bg));
+  font-family: var(--serif);
+  animation: float-and-pop 1.6s ease-in both;
+}
+@keyframes float-and-pop {
+  from {
+    transform: translateY(60px);
+  }
+  88% {
+    opacity: 1;
+    transform: translateY(-60px);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-64px) scale(1.35);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bubble {
+    display: none;
+  }
+}
+.insights .affirmations {
+  margin-bottom: 28px;
+}
 .bank {
   display: grid;
   gap: 14px;

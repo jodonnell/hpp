@@ -2,10 +2,11 @@ import { useState } from 'react'
 import ClusterMap from '../components/ClusterMap'
 import { ConfirmButton, EntryCard, NotFound, PageHead, ThemeTag } from '../components/ui'
 import { exerciseById } from '../content/exercises'
-import { formatDate, nowIso } from '../lib/dates'
+import { daysSince, formatDate, nowIso } from '../lib/dates'
 import {
   afterLabels,
   answerText,
+  continueWith,
   dayOf,
   hasReflection,
   hasWriting,
@@ -13,9 +14,10 @@ import {
   stepsOf,
   themeOf,
   titleOf,
+  unexplored,
 } from '../lib/entries'
 import { go } from '../lib/router'
-import { removeEntry, setLink, updateEntry, useData } from '../lib/store'
+import { addEntry, removeEntry, setLink, updateEntry, useData } from '../lib/store'
 
 export default function EntryPage({ id }: { id: string }) {
   const data = useData()
@@ -25,7 +27,16 @@ export default function EntryPage({ id }: { id: string }) {
 
   const r = entry.reflection
   const steps = stepsOf(entry)
-  const question = exerciseById.get(entry.exerciseId ?? '')?.reflection ?? 'What I noticed'
+  const asked = exerciseById.get(entry.exerciseId ?? '')?.reflection
+  const question = typeof asked === 'string' ? asked : 'What I noticed'
+  const remaining = entry.finished ? unexplored(entry, data.entries) : []
+  const explore = (item: string) => {
+    const next = continueWith(entry, item)
+    addEntry(next)
+    setLink(id, next.id, true)
+    // The list and the choice are already made, so start at the step after them.
+    go(`write/${next.id}/3`)
+  }
   const linked = data.entries.filter((e) => entry.links.includes(e.id))
   const linkable = data.entries
     .filter((e) => e.id !== id && !entry.links.includes(e.id) && hasWriting(e))
@@ -134,6 +145,20 @@ export default function EntryPage({ id }: { id: string }) {
         )
       )}
 
+      {remaining.length > 0 && (
+        <section>
+          <h2>Explore another from your list</h2>
+          <p>Each one gets its own page, connected to this one. There’s no need to do them all.</p>
+          <div className="chips">
+            {remaining.map((item) => (
+              <button key={item} className="chip" onClick={() => explore(item)}>
+                {item}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
       {carried.length > 0 && (
         <section>
           <h2>Carried forward</h2>
@@ -147,31 +172,36 @@ export default function EntryPage({ id }: { id: string }) {
         </section>
       )}
 
-      <section>
-        <h2>Looking back</h2>
-        {entry.laterNotes.map((n, i) => (
-          <div key={i} className="later">
-            <time className="note">{formatDate(n.at)}</time>
-            <p className="writing">{n.text}</p>
-          </div>
-        ))}
-        <form
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (!later.trim()) return
-            updateEntry(id, {
-              laterNotes: [...entry.laterNotes, { at: nowIso(), text: later.trim() }],
-            })
-            setLater('')
-          }}
-        >
-          <label>
-            What do you see now that you didn’t then?
-            <textarea rows={2} value={later} onChange={(e) => setLater(e.target.value)} />
-          </label>
-          <button type="submit">Add note</button>
-        </form>
-      </section>
+      {(daysSince(dayOf(entry)) > 0 || entry.laterNotes.length > 0) && (
+        <section>
+          <h2>Coming back to this</h2>
+          <p className="note">
+            Your reflection was for the day you wrote. This is for rereading it later.
+          </p>
+          {entry.laterNotes.map((n, i) => (
+            <div key={i} className="later">
+              <time className="note">{formatDate(n.at)}</time>
+              <p className="writing">{n.text}</p>
+            </div>
+          ))}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (!later.trim()) return
+              updateEntry(id, {
+                laterNotes: [...entry.laterNotes, { at: nowIso(), text: later.trim() }],
+              })
+              setLater('')
+            }}
+          >
+            <label>
+              What has changed since you wrote this?
+              <textarea rows={2} value={later} onChange={(e) => setLater(e.target.value)} />
+            </label>
+            <button type="submit">Add note</button>
+          </form>
+        </section>
+      )}
 
       <section>
         <h2>Connected entries</h2>

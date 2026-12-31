@@ -5,10 +5,17 @@ import type { AfterFeeling, Entry, Reflection } from '../types'
 import { QuickAdd } from './ui'
 
 /** The reflection that closes every exercise and journal page. Everything in it is optional. */
-export default function ReflectionPanel({ entry, question }: { entry: Entry; question: string }) {
+export default function ReflectionPanel({
+  entry,
+  question,
+}: {
+  entry: Entry
+  question: string | string[]
+}) {
   const data = useData()
   const [thread, setThread] = useState('')
   const r = entry.reflection
+  const ideas = Array.isArray(question) ? question : undefined
   const set = (patch: Partial<Reflection>) =>
     updateEntry(entry.id, { reflection: { ...r, ...patch } })
 
@@ -36,13 +43,25 @@ export default function ReflectionPanel({ entry, question }: { entry: Entry; que
 
   return (
     <div className="reflection">
-      {field('noticed', question)}
-      {field(
-        'familiar',
-        'Does any of this feel familiar?',
-        'Another time, another relationship, something from earlier in your life.'
+      {ideas && (
+        <div>
+          <span className="label">Some ideas to start from</span>
+          <ul>
+            {ideas.map((idea) => (
+              <li key={idea}>{idea}</li>
+            ))}
+          </ul>
+        </div>
       )}
-      {field('strength', 'What helped, or what strength do you see in yourself here?')}
+      {field('noticed', ideas ? 'What do you notice?' : String(question))}
+      {(!ideas || r.familiar) &&
+        field(
+          'familiar',
+          'Does any of this feel familiar?',
+          'Another time, another relationship, something from earlier in your life.'
+        )}
+      {(!ideas || r.strength) &&
+        field('strength', 'What helped, or what strength do you see in yourself here?')}
 
       <form
         onSubmit={(e) => {

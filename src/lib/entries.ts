@@ -71,12 +71,107 @@ export function blankAnswer(kind: StepKind): Answer {
       return { kind, points: [] }
     case 'stems':
       return { kind, answers: [] }
+    case 'sort':
+      return { kind, glue: [], bubbles: [] }
+    case 'choose':
+      return { kind, items: [] }
   }
 }
 
 export function stepsOf(entry: Entry): Step[] {
   if (entry.kind === 'daily') return dailySteps
-  return exerciseById.get(entry.exerciseId ?? '')?.steps ?? []
+  const exercise = exerciseById.get(entry.exerciseId ?? '')
+  if (!exercise) return []
+  const retired = exercise.retiredSteps?.filter((s) => answerText(entry.answers[s.id], s)) ?? []
+  return [...exercise.steps, ...retired]
+}
+
+const unique = (items: string[]) => [...new Set(items)]
+
+/** What a sort or choose step has to work with, given the answer to the step it draws on. */
+export function optionsFrom(source: Answer | undefined): string[] {
+  if (source?.kind === 'list') return unique(source.items.filter((i) => i.trim()))
+  if (source?.kind === 'sort') return source.bubbles
+  return []
+}
+
+/**
+ * Saves one step's answer and keeps the steps that draw on it in line: rewording a listed
+ * item carries through to where it was sorted or chosen, and removing it removes it there.
+ */
+export function withAnswer(
+  steps: Step[],
+  answers: Entry['answers'],
+  id: string,
+  next: Answer
+): Entry['answers'] {
+  const before = answers[id]
+  const reworded = new Map<string, string>()
+  if (before?.kind === 'list' && next.kind === 'list' && before.items.length === next.items.length)
+    before.items.forEach((old, i) => {
+      if (old !== next.items[i]) reworded.set(old, next.items[i])
+    })
+  const out = { ...answers, [id]: next }
+  for (const step of steps) {
+    if (step.kind !== 'sort' && step.kind !== 'choose') continue
+    const options = optionsFrom(out[step.from])
+    const keep = (items: string[]) =>
+      unique(items.map((i) => reworded.get(i) ?? i)).filter((i) => options.includes(i))
+    const answer = out[step.id]
+    if (answer?.kind === 'sort') {
+      out[step.id] = { kind: 'sort', glue: keep(answer.glue), bubbles: keep(answer.bubbles) }
+    } else if (answer?.kind === 'choose') {
+      out[step.id] = { kind: 'choose', items: keep(answer.items) }
+    }
+  }
+  return out
+}
+
+/** The step where one listed item is picked to work on, if the exercise has one. */
+const focusStep = (entry: Entry) =>
+  exerciseById
+    .get(entry.exerciseId ?? '')
+    ?.steps.find((s) => s.kind === 'choose' && !s.affirmations)
+
+/** The one listed item this entry works on, such as a rule from the rulebook. */
+export function focusOf(entry: Entry): string | undefined {
+  const answer = entry.answers[focusStep(entry)?.id ?? '']
+  return answer?.kind === 'choose' ? answer.items[0] : undefined
+}
+
+/** Listed items that no entry for the same exercise has worked on yet. */
+export function unexplored(entry: Entry, entries: Entry[]): string[] {
+  const step = focusStep(entry)
+  if (step?.kind !== 'choose') return []
+  const done = entries.filter((e) => e.exerciseId === entry.exerciseId).map(focusOf)
+  return optionsFrom(entry.answers[step.from]).filter((i) => !done.includes(i))
+}
+
+/** A new entry with the same list, ready to work on another item from it. */
+export function continueWith(entry: Entry, item: string): Entry {
+  const next = newEntry({ kind: 'exercise', exerciseId: entry.exerciseId })
+  const step = focusStep(entry)
+  if (step?.kind !== 'choose') return next
+  return {
+    ...next,
+    answers: {
+      [step.from]: entry.answers[step.from],
+      [step.id]: { kind: 'choose', items: [item] },
+    },
+  }
+}
+
+/** Thoughts the writer marked to practice, newest first, each shown once. */
+export function collectAffirmations(entries: Entry[]): { text: string; entry: Entry }[] {
+  const found = new Map<string, Entry>()
+  for (const entry of [...entries].sort(newestFirst)) {
+    for (const step of stepsOf(entry)) {
+      const answer = entry.answers[step.id]
+      if (step.kind !== 'choose' || !step.affirmations || answer?.kind !== 'choose') continue
+      for (const text of answer.items) if (!found.has(text)) found.set(text, entry)
+    }
+  }
+  return [...found].map(([text, entry]) => ({ text, entry }))
 }
 
 export function themeOf(entry: Entry): ThemeId | undefined {
@@ -102,6 +197,7 @@ export function answerText(answer: Answer | undefined, step?: Step): string {
     case 'text':
       return answer.text.trim()
     case 'list':
+    case 'choose':
       return lines(answer.items.map((i) => (i.trim() ? `- ${i}` : '')))
     case 'feelings':
       return answer.words.join(', ')
@@ -126,6 +222,11 @@ export function answerText(answer: Answer | undefined, step?: Step): string {
       const stems = step?.kind === 'stems' ? step.stems : []
       return lines(answer.answers.map((a, i) => (a?.trim() ? `${stems[i] ?? ''} ${a}`.trim() : '')))
     }
+    case 'sort':
+      return lines([
+        answer.glue.length ? `Glue: ${answer.glue.join('; ')}` : '',
+        answer.bubbles.length ? `Bubbles: ${answer.bubbles.join('; ')}` : '',
+      ])
   }
 }
 
@@ -149,7 +250,10 @@ export function writingText(entry: Entry): string {
 }
 
 export function excerpt(entry: Entry, length = 150): string {
-  const first = stepsOf(entry)
+  // What was sorted or chosen tells repeat sittings apart better than the list it came from.
+  const isPick = (s: Step) => s.kind === 'sort' || s.kind === 'choose'
+  const first = [...stepsOf(entry)]
+    .sort((a, b) => Number(isPick(b)) - Number(isPick(a)))
     .map((s) => answerText(entry.answers[s.id], s))
     .find(Boolean)
   const text = (first ?? entry.reflection.noticed)
